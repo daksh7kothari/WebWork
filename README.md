@@ -34,6 +34,32 @@ Health check: `curl http://localhost:8000/api/health` → `{"ok": true}`.
 
 ---
 
+## Deploying
+
+**Backend → Render.** `render.yaml` at the repo root is a Blueprint: on
+render.com, "New +" → "Blueprint" → point at this repo, and it fills in the
+build (`pip install -r backend/requirements.txt`) and start
+(`uvicorn main:app --host 0.0.0.0 --port $PORT`) commands and health check
+path for you. Fill in `LLM_PROVIDER` / `ANTHROPIC_API_KEY` / `GROQ_API_KEY` in
+the service's Environment tab (left blank, the app still runs — the LLM
+endpoints just degrade to "assistant unavailable"). SQLite lives on Render's
+ephemeral disk, so it reseeds from `seed.json` on every deploy/restart — by
+design, not a bug.
+
+**Frontend → Vercel.** Root directory `frontend`. Set
+`NEXT_PUBLIC_API=https://<your-render-service>.onrender.com` in Vercel's
+Project Settings → Environment Variables — this is a Next.js *public* env var
+baked in at build time, so it must be set there (not just in a local `.env`)
+before the deploy that should use it, and a redeploy is needed any time the
+backend URL changes. Without it, the deployed frontend falls back to
+`http://localhost:8000`, which no visitor's browser can reach. See
+`frontend/.env.example`.
+
+Render's free tier sleeps after inactivity — the first request after a quiet
+period can take 30–50s to wake it up.
+
+---
+
 ## Explaining it to a math judge
 
 Lead with the model, not the UI — the judge wants to see the optimization, not the paint job.

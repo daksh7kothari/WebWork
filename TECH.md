@@ -176,8 +176,13 @@ manually-built constraint.
 
 ## 4. The LLM layer (`backend/app/intelligence/`)
 
-Two narrow, single-purpose uses of an LLM (Claude, via the `anthropic` Python
-SDK), both **advisory, never authoritative**:
+Two narrow, single-purpose uses of an LLM, both **advisory, never
+authoritative**. The provider is a runtime choice, not a code branch: set
+`LLM_PROVIDER=anthropic` (via the `anthropic` SDK, model `claude-sonnet-4-6`)
+or `LLM_PROVIDER=groq` (via the `groq` SDK, model `llama-3.3-70b-versatile`)
+in `backend/.env`, alongside the matching `ANTHROPIC_API_KEY` or
+`GROQ_API_KEY`. Both endpoints call the same provider-agnostic
+`llm.complete_json` / `llm.complete_text` helpers.
 
 - **`parse-constraint`**: turns a sentence like *"Dr Rao can't teach Friday
   afternoons"* into a structured `{kind, hard, weight, params, confidence}`

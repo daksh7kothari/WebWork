@@ -15,7 +15,7 @@ Two terminals, from a fresh clone — no config, no Docker, no env file to hand-
 ```bash
 # Terminal A — backend
 cd backend
-pip install fastapi uvicorn ortools sqlalchemy
+pip install fastapi uvicorn ortools sqlalchemy python-dotenv anthropic groq
 python -m uvicorn main:app --reload
 # → http://localhost:8000
 # SQLite auto-creates at backend/webwork.db, seeded from seed.json on first run.

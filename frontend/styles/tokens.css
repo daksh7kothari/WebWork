@@ -1,0 +1,203 @@
+/* WEBWORK — comic newsprint tokens. Agent 3: this project is on Tailwind v4
+   (CSS-first config, tailwind.config.ts is not read by default), so add one
+   line to app/globals.css right after `@import "tailwindcss";`:
+     @import "../styles/tokens.css";
+   That single import is everything you need to do here — it registers every
+   bg-ink / text-web-red / font-display / etc. utility used across
+   components/ui and components/web. See NOTES.md. */
+
+:root {
+  --ink: #14110F;
+  --newsprint: #EDE6D6;
+  --paper-2: #E0D7C3;
+  --web-red: #B31E28;
+  --web-blue: #1D3F8C;
+  --tangle: #E8A317;
+}
+
+/* Registers Tailwind utilities (bg-ink, text-ink, border-web-red, ...) from
+   the raw tokens above, and points font-display/font-body/font-mono at
+   agent 3's next/font variables (--font-display/--font-body/--font-data on
+   <html>, per NOTES.md). `inline` because these are indirections through
+   other custom properties, not static literals. */
+@theme inline {
+  --color-ink: var(--ink);
+  --color-newsprint: var(--newsprint);
+  --color-paper-2: var(--paper-2);
+  --color-web-red: var(--web-red);
+  --color-web-blue: var(--web-blue);
+  --color-tangle: var(--tangle);
+
+  --font-display: var(--font-display);
+  --font-body: var(--font-body);
+  --font-mono: var(--font-data);
+}
+
+html,
+body {
+  background: var(--newsprint);
+  color: var(--ink);
+  font-family: var(--font-body), sans-serif;
+}
+
+/* Cheap-print paper grain, laid once over the whole page. Self-contained
+   SVG turbulence — no network fetch, no stock texture. */
+body {
+  background-image:
+    radial-gradient(var(--ink) 0.6px, transparent 0.6px),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E");
+  background-size: 6px 6px, 120px 120px;
+  background-repeat: repeat, repeat;
+}
+
+h1, h2, h3, h4 {
+  font-family: var(--font-display), sans-serif;
+  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+/* Comic-styled scrollbars — a thread spun down the edge of every scroll
+   area. Square, ink-bordered thumb in web-red that swings to web-blue on
+   hover, like the two misregistered print plates chasing each other. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--web-red) var(--paper-2);
+}
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+*::-webkit-scrollbar-track {
+  background: var(--paper-2);
+  border-left: 1px solid var(--ink);
+}
+*::-webkit-scrollbar-thumb {
+  background: var(--web-red);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  background-clip: padding-box;
+}
+*::-webkit-scrollbar-thumb:hover {
+  background: var(--web-blue);
+}
+*::-webkit-scrollbar-corner {
+  background: var(--paper-2);
+}
+/* Dark surfaces (the header) need the track to match, not fight it. */
+header *::-webkit-scrollbar-track {
+  background: var(--ink);
+  border-left: 1px solid var(--newsprint);
+}
+
+/* Form controls — override browser chrome so selects/inputs read as part of
+   the print, not a stray OS widget. */
+select,
+input[type="text"],
+input[type="number"] {
+  appearance: none;
+  -webkit-appearance: none;
+  background: var(--newsprint);
+  color: var(--ink);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  padding: 6px 10px;
+  font-family: var(--font-data), monospace;
+  font-size: 13px;
+}
+select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%2314110F'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  padding-right: 26px;
+}
+select:focus,
+input[type="text"]:focus,
+input[type="number"]:focus {
+  outline: 2px solid var(--web-blue);
+  outline-offset: 1px;
+}
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  accent-color: var(--web-red);
+  border: 2px solid var(--ink);
+}
+label {
+  font-family: var(--font-body), sans-serif;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* Halftone — page background / header only. Never behind text-dense areas. */
+.halftone {
+  background-image: radial-gradient(var(--ink) 1px, transparent 1px);
+  background-size: 6px 6px;
+  opacity: 0.1;
+}
+
+/* Misregistered panel — hard border, flat offset ghost, no blur. */
+.panel {
+  background: var(--paper-2);
+  border: 2px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--web-red);
+  border-radius: 0;
+}
+.panel--b {
+  box-shadow: 3px 3px 0 var(--web-blue);
+}
+
+/* Comic caption box — section header, overlaps the panel's top-left corner. */
+.caption-box {
+  background: var(--tangle);
+  border: 2px solid var(--ink);
+  color: var(--ink);
+  transform: rotate(-1deg);
+  border-radius: 0;
+}
+
+/* Web-line overlay (hover linkage in TheWeb). Instant unless motion is fine. */
+.web-line {
+  stroke: var(--ink);
+  fill: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .web-line {
+    transition: stroke-dashoffset 150ms linear;
+  }
+}
+
+/* Tension sliders — square ink-bordered thumb, no native chrome. */
+.tension-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  background: var(--newsprint);
+  border: 1px solid var(--ink);
+  border-radius: 0;
+  outline: none;
+}
+.tension-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 16px;
+  background: var(--web-red);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.tension-slider::-moz-range-thumb {
+  width: 14px;
+  height: 16px;
+  background: var(--web-red);
+  border: 2px solid var(--ink);
+  border-radius: 0;
+  cursor: pointer;
+}
+.tension-slider::-moz-range-track {
+  background: var(--newsprint);
+  border: 1px solid var(--ink);
+  height: 6px;
+}

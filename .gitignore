@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+backend/webwork.db
+node_modules/
+.next/
+.claude/settings.local.json
